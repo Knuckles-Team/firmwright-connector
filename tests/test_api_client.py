@@ -1,0 +1,99 @@
+"""Tests of the Firmwright CLI vectors. SDK behavior is tested by the SDK plugin."""
+
+from pathlib import Path
+
+import pytest
+from scion_sdk.exceptions import RefusalError
+
+from firmwright_connector.api_client import Api
+from firmwright_connector.connector_contracts import CONTRACTS
+
+
+def _fake(tmp_path: Path, body: str) -> str:
+    """A fake executable that runs `body` as a shell script."""
+    script = tmp_path / "fake-cli"
+    script.write_text("#!/bin/sh\n" + body + "\n", encoding="utf-8")
+    script.chmod(0o755)
+    return str(script)
+
+
+# spec: CONN-FIRMWRIGHT-CONNECTOR-R001
+@pytest.mark.spec("CONN-FIRMWRIGHT-CONNECTOR-R001")
+def test_each_operation_calls_its_endpoint(tmp_path, monkeypatch):
+    record = tmp_path / "argv.txt"
+    monkeypatch.setenv("RECORD_PATH", str(record))
+    monkeypatch.setenv(
+        "FIRMWRIGHT_COMMAND", _fake(tmp_path, 'printf "%s\\n" "$@" > "$RECORD_PATH"')
+    )
+    Api().compile_sketch("x")
+    assert record.read_text().splitlines() == ["compile", "x"]
+    Api().board_list()
+    assert record.read_text().splitlines() == ["board", "list"]
+    Api().board_listall()
+    assert record.read_text().splitlines() == ["board", "listall"]
+    Api().upload_sketch("x", "x")
+    assert record.read_text().splitlines() == ["upload", "--port", "x", "x"]
+
+
+# spec: CONN-FIRMWRIGHT-CONNECTOR-R001
+@pytest.mark.spec("CONN-FIRMWRIGHT-CONNECTOR-R001")
+def test_the_run_is_bounded_by_the_timeout_setting(tmp_path, monkeypatch):
+    monkeypatch.setenv("FIRMWRIGHT_COMMAND", _fake(tmp_path, "sleep 30"))
+    monkeypatch.setenv("FIRMWRIGHT_TIMEOUT", "1")
+    with pytest.raises(RefusalError) as error:
+        Api().upload_sketch("x", "x")
+    assert error.value.reason == "TIMEOUT"
+
+
+# spec: CONN-FIRMWRIGHT-CONNECTOR-R001
+@pytest.mark.spec("CONN-FIRMWRIGHT-CONNECTOR-R001")
+def test_the_run_is_sandboxed_and_the_sandbox_is_cleaned(tmp_path, monkeypatch):
+    record = tmp_path / "sandbox.txt"
+    monkeypatch.setenv("RECORD_PATH", str(record))
+    monkeypatch.setenv("FIRMWRIGHT_COMMAND", _fake(tmp_path, 'pwd > "$RECORD_PATH"'))
+    Api().upload_sketch("x", "x")
+    sandbox = Path(record.read_text().strip())
+    assert sandbox != Path.cwd()
+    assert not sandbox.exists()
+
+
+# spec: CONN-FIRMWRIGHT-CONNECTOR-R001
+@pytest.mark.spec("CONN-FIRMWRIGHT-CONNECTOR-R001")
+def test_artifacts_are_collected_from_the_sandbox(tmp_path, monkeypatch):
+    record = tmp_path / "input.txt"
+    monkeypatch.setenv("RECORD_PATH", str(record))
+    monkeypatch.setenv(
+        "FIRMWRIGHT_COMMAND",
+        _fake(
+            tmp_path,
+            "printf raw > artifact.bin; printf raw > artifact.hex; printf raw > artifact.elf",
+        ),
+    )
+    result = Api().compile_sketch("x")
+    assert result["artifacts"] == {
+        "artifact.bin": "raw",
+        "artifact.hex": "raw",
+        "artifact.elf": "raw",
+    }
+
+
+# spec: CONN-FIRMWRIGHT-CONNECTOR-R002
+@pytest.mark.spec("CONN-FIRMWRIGHT-CONNECTOR-R002")
+def test_every_contract_step_declares_its_refusals():
+    for contract in CONTRACTS:
+        for step in contract.steps:
+            assert step.refusals, f"{contract.task}: {step.tool} declares no refusal"
+
+
+# spec: CONN-FIRMWRIGHT-CONNECTOR-R002
+@pytest.mark.spec("CONN-FIRMWRIGHT-CONNECTOR-R002")
+def test_an_empty_argument_refuses_before_the_run(tmp_path, monkeypatch):
+    record = tmp_path / "argv.txt"
+    monkeypatch.setenv("RECORD_PATH", str(record))
+    monkeypatch.setenv(
+        "FIRMWRIGHT_COMMAND", _fake(tmp_path, 'printf "%s\\n" "$@" > "$RECORD_PATH"')
+    )
+    with pytest.raises(RefusalError) as error:
+        Api().compile_sketch("")
+    assert error.value.reason == "INVALID_ARGUMENT"
+    assert not record.exists()

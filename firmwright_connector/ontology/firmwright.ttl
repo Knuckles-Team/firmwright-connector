@@ -1,0 +1,58 @@
+@prefix : <https://knuckles-team.github.io/ontology/connector/firmwright#> .
+@prefix core: <https://knuckles-team.github.io/ontology/core#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Firmwright classes. Every class extends the parents the declared catalog of the
+# pinned medulla release holds, through rdfs:subClassOf. The pack never imports
+# the parent ontology. The join properties carry the fleet joins the spec states.
+
+:ArduinoCompileResult a owl:Class ;
+    rdfs:subClassOf core:Assessment, core:Concept ;
+    rdfs:label "Arduino Compile Result" ;
+    rdfs:comment "A arduino compile result record the connector serves." .
+
+:BoardInventory a owl:Class ;
+    rdfs:subClassOf core:Collection, core:Concept ;
+    rdfs:label "Board Inventory" ;
+    rdfs:comment "A board inventory record the connector serves." .
+
+:BoardPlatformIndex a owl:Class ;
+    rdfs:subClassOf core:Collection, core:Concept ;
+    rdfs:label "Board Platform Index" ;
+    rdfs:comment "A board platform index record the connector serves." .
+
+:SketchUploadResult a owl:Class ;
+    rdfs:subClassOf core:Action, core:Concept ;
+    rdfs:label "Sketch Upload Result" ;
+    rdfs:comment "A sketch upload result record the connector serves." .
+
+:compileAssessment a owl:ObjectProperty ;
+    rdfs:label "compile assessment" ;
+    rdfs:comment "Links a arduino compile result to the assessment it joins on." ;
+    rdfs:domain :ArduinoCompileResult ;
+    rdfs:range core:Assessment .
+
+:boardArtifact a owl:ObjectProperty ;
+    rdfs:label "board artifact" ;
+    rdfs:comment "Links a board inventory to the artifact it joins on." ;
+    rdfs:domain :BoardInventory ;
+    rdfs:range core:Artifact .
+
+:boardIdentity a owl:ObjectProperty ;
+    rdfs:label "board identity" ;
+    rdfs:comment "Links a board platform index to the identitygroup it joins on." ;
+    rdfs:domain :BoardPlatformIndex ;
+    rdfs:range core:IdentityGroup .
+
+:uploadAction a owl:ObjectProperty ;
+    rdfs:label "upload action" ;
+    rdfs:comment "Links a sketch upload result to the action it joins on." ;
+    rdfs:domain :SketchUploadResult ;
+    rdfs:range core:Action .
+
+:actionIdentity a owl:ObjectProperty ;
+    rdfs:label "action identity" ;
+    rdfs:comment "Links a sketch upload result to the identitygroup it joins on." ;
+    rdfs:domain :SketchUploadResult ;
+    rdfs:range core:IdentityGroup .

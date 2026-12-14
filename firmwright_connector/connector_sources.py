@@ -1,0 +1,40 @@
+"""Declared data sources: typed data the SDK reads with `load_declaration`."""
+
+from scion_sdk.ingest.live_declaration import source_meta
+
+SCHEMA_VERSION = 1
+
+SOURCES = (
+    source_meta(
+        tool="firmwright_compile_sketch",
+        source_id="firmwright_compile_sketch",
+        record_type="ArduinoCompileResult",
+        id_field="id",
+        ontology_class="ArduinoCompileResult",
+        fields={"id": "id"},
+    ),
+    source_meta(
+        tool="firmwright_board_list",
+        source_id="firmwright_board_list",
+        record_type="BoardInventory",
+        id_field="id",
+        ontology_class="BoardInventory",
+        fields={"id": "id"},
+    ),
+    source_meta(
+        tool="firmwright_board_listall",
+        source_id="firmwright_board_listall",
+        record_type="BoardPlatformIndex",
+        id_field="id",
+        ontology_class="BoardPlatformIndex",
+        fields={"id": "id"},
+    ),
+    source_meta(
+        tool="firmwright_upload_sketch",
+        source_id="firmwright_upload_sketch",
+        record_type="SketchUploadResult",
+        id_field="id",
+        ontology_class="SketchUploadResult",
+        fields={"id": "id"},
+    ),
+)

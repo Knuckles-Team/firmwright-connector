@@ -1,0 +1,12 @@
+# Spec status is computed at read time, never committed.
+specs/*/status.json
+
+# Python artifacts the repository's own install, test and lint runs leave behind.
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
