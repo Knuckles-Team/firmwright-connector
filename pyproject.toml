@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "firmwright-connector"
 version = "0.1.0"
-description = "MCP connector for Firmwright."
+description = "Builds, inventories and uploads microcontroller firmware for Arduino-class boards through the arduino-cli toolchain."
 readme = "README.md"
 requires-python = ">=3.12, <3.15"
 dependencies = ["scion-sdk[mcp]>=0.16.0,<0.17", "rdflib>=7.6.0"]

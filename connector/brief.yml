@@ -1,0 +1,104 @@
+name: firmwright
+summary: 'Microcontroller firmware toolchains: arduino-cli compile, board inventory and upload for Arduino-class
+  boards. PlatformIO, ESP-IDF (idf.py) and esptool are the documented second and third toolchains of the
+  merged scope; one CLI binary per brief is a generator gap. Flashing needs host USB access and is a confirmed
+  write; erase operations are refused by the destructive-token rule. Read-only builds and inventory.'
+description: Builds, inventories and uploads microcontroller firmware for Arduino-class boards through
+  the arduino-cli toolchain.
+kind: cli
+cli:
+  command: arduino-cli
+  command_env: FIRMWRIGHT_COMMAND
+  timeout: 300
+  vectors:
+  - name: compile_sketch
+    summary: Compile an Arduino sketch and report its size.
+    arguments:
+    - sketch
+    args:
+    - compile
+    - '{sketch}'
+    artifacts:
+    - '*.bin'
+    - '*.hex'
+    - '*.elf'
+    record:
+      class: ArduinoCompileResult
+      parent: Assessment
+  - name: board_list
+    summary: List connected boards and their ports.
+    arguments: []
+    args:
+    - board
+    - list
+    record:
+      class: BoardInventory
+      parent: https://knuckles-team.github.io/ontology/core#Collection
+  - name: board_listall
+    summary: List every board platform the CLI knows.
+    arguments: []
+    args:
+    - board
+    - listall
+    record:
+      class: BoardPlatformIndex
+      parent: https://knuckles-team.github.io/ontology/core#Collection
+  - name: upload_sketch
+    summary: Upload a compiled sketch to a board over a serial port (confirmed write).
+    arguments:
+    - sketch
+    - port
+    args:
+    - upload
+    - --port
+    - '{port}'
+    - '{sketch}'
+    record:
+      class: SketchUploadResult
+      parent: Action
+joins:
+- question: Does the firmware compile against the board whose parts tracewright selected from partsbin,
+    and does the pin map match the schematic?
+  connectors:
+  - tracewright-connector
+  - partsbin-connector
+  keys: board names and FQBNs to tracewright boards and partsbin parts
+  owl: ArduinoCompileResult compileAssessment core:Assessment; BoardInventory boardArtifact core:Artifact
+  properties:
+  - name: compileAssessment
+    domain: ArduinoCompileResult
+    range: Assessment
+  - name: boardArtifact
+    domain: BoardInventory
+    range: Artifact
+  shacl: every compile run is filed as an assessment; every board inventory names artifacts
+  uql: SELECT ?c ?a WHERE { ?c a fw:ArduinoCompileResult ; fw:compileAssessment ?a }
+- question: Which firmwright boards and firmware actions resolve to concordance identities shared with
+    tracewright designs?
+  connectors:
+  - concordance-connector
+  - tracewright-connector
+  keys: board platforms and upload actions to design identities
+  owl: BoardPlatformIndex boardIdentity core:IdentityGroup; SketchUploadResult uploadAction core:Action
+  properties:
+  - name: boardIdentity
+    domain: BoardPlatformIndex
+    range: IdentityGroup
+  - name: uploadAction
+    domain: SketchUploadResult
+    range: Action
+  shacl: every board platform carries an identity; every upload names its action
+  uql: SELECT ?b ?id WHERE { ?b a fw:BoardPlatformIndex ; fw:boardIdentity ?id }
+- question: Which firmware upload actions correspond to the parts orders that partsbin tracks and concordance
+    identifies?
+  connectors:
+  - partsbin-connector
+  - concordance-connector
+  keys: upload actions to part orders and identities
+  owl: SketchUploadResult actionIdentity core:IdentityGroup
+  properties:
+  - name: actionIdentity
+    domain: SketchUploadResult
+    range: IdentityGroup
+  shacl: every upload action resolves to an identity group
+  uql: SELECT ?u ?id WHERE { ?u a fw:SketchUploadResult ; fw:actionIdentity ?id }
