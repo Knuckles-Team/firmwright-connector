@@ -21,6 +21,7 @@ The SDK serves one tool per vector, named `firmwright_<vector>`.
 | `firmwright_board_listall` | List every board platform the CLI knows |
 | `firmwright_upload_sketch` | Upload a compiled sketch to a board over a serial port (confirmed write) |
 | `firmwright_build_second_toolchain` | Build an ESP-IDF project with the second toolchain and list the firmware artifacts it produced |
+| `firmwright_test_firmware` | Run the unit tests of a firmware project and report the verdict of each test case |
 
 ## Data sources
 
@@ -33,6 +34,7 @@ Declared in `firmwright_connector/connector_sources.py` and served as `connector
 | `firmwright_board_listall` | `firmwright_board_listall` | `BoardPlatformIndex` |
 | `firmwright_upload_sketch` | `firmwright_upload_sketch` | `SketchUploadResult` |
 | `firmwright_build_second_toolchain` | `firmwright_build_second_toolchain` | `EspIdfBuildResult` |
+| `firmwright_test_firmware` | `firmwright_test_firmware` | `FirmwareTestResult` |
 
 ## Installation
 
@@ -49,6 +51,7 @@ For HTTP, `firmwright-connector --transport streamable-http --host 0.0.0.0 --por
 |---|---|---|
 | `FIRMWRIGHT_COMMAND` | Executable | The `arduino` command the run executes; unset uses the brief's default. |
 | `FIRMWRIGHT_IDF_COMMAND` | Executable | The `espidf` command the run executes; unset uses the brief's default. |
+| `FIRMWRIGHT_PLATFORMIO_COMMAND` | Executable | The `platformio` command the run executes; unset uses the brief's default. |
 | `FIRMWRIGHT_TIMEOUT` | Seconds | The bound of one run; expired runs are killed with a typed refusal. |
 
 Transport, auth, TLS profile, retries and credential rotation are SDK components; see the scion-sdk documentation for the inherited `SCION_*` and `MCP_*` variables.

@@ -5,24 +5,24 @@ Governing spec: [spec.md](spec.md). Plan: [plan.md](plan.md).
 ## Grounding
 
 - Entry point: `firmwright_connector/__init__.py:8` declares the SDK `Connector` over the brief's clients, one prefix per upstream.
-- Caller: each served tool calls `firmwright_connector/api_client.py:68` (the brief's vectors).
-- Guard: `firmwright_connector/api_client.py:18` refuses an empty argument before any run.
+- Caller: each served tool calls `firmwright_connector/api_client.py:107` (the brief's vectors).
+- Guard: `firmwright_connector/api_client.py:19` refuses an empty argument before any run.
 - Client: `firmwright_connector/auth.py:6` returns the client; the command and the run bound are settings read per call.
 - Contract: `firmwright_connector/connector_contracts.py:9` re-exports the served tuples; the declarations live one module per resource in `firmwright_connector/contracts/`, each step declaring the refusals its call can produce.
 - Source declaration: `firmwright_connector/connector_sources.py:7` holds one declared source per vector.
 - Ontology: `firmwright_connector/ontology/firmwright.ttl:10` declares the record classes with their catalog parents and the join properties.
 - Tests: `tests/test_api_client.py:22` binds row `CONN-FIRMWRIGHT-CONNECTOR-R001`.
 - Existing rows: `CONN-FIRMWRIGHT-CONNECTOR-R001`, `CONN-FIRMWRIGHT-CONNECTOR-R002`, `CONN-FIRMWRIGHT-CONNECTOR-R003` in [requirements.md](requirements.md).
-- Test of the guard: `tests/test_api_client.py:107` binds row `CONN-FIRMWRIGHT-CONNECTOR-R002`.
-- Refusals: `tests/test_api_client.py:99` binds row `CONN-FIRMWRIGHT-CONNECTOR-R002` over every contract step.
-- Join test: `tests/test_ontology.py:26` binds row `CONN-FIRMWRIGHT-CONNECTOR-R003`.
+- Test of the guard: `tests/test_api_client.py:219` binds row `CONN-FIRMWRIGHT-CONNECTOR-R002`.
+- Refusals: `tests/test_api_client.py:211` binds row `CONN-FIRMWRIGHT-CONNECTOR-R002` over every contract step.
+- Join test: `tests/test_ontology.py:27` binds row `CONN-FIRMWRIGHT-CONNECTOR-R003`.
 - Cross-repo row: `SCION-CONNECTOR-CONTROL-R019.1` (the SDK components the connector builds on).
 
 ## Assumptions
 
 - A-1: The command, its vectors and their argument templates come from the connector brief. Status: decided D-1. Decision: every run is a bounded subprocess the brief's arguments build.
 - A-2: The vectors are the brief's real ones. Status: decided D-2. Decision: extend the vectors and the rows in the same change.
-- A-3: An empty argument is the one input the connector guards. Status: resolved-by-fact `firmwright_connector/api_client.py:18`. Decision: guard that one input and let the executable refuse the rest.
+- A-3: An empty argument is the one input the connector guards. Status: resolved-by-fact `firmwright_connector/api_client.py:19`. Decision: guard that one input and let the executable refuse the rest.
 
 ## Gap sweep
 

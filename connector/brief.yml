@@ -1,10 +1,10 @@
 name: firmwright
 summary: 'Microcontroller firmware toolchains: arduino-cli compile, board inventory and upload for Arduino-class
-  boards. ESP-IDF (idf.py) is the second build toolchain, a named binary of the brief. Flashing needs
-  host USB access and is a confirmed write; erase operations are refused by the destructive-token rule.
-  Read-only builds and inventory.'
+  boards. PlatformIO runs the firmware test suites and ESP-IDF (idf.py) is the second build toolchain,
+  each a named binary of the brief. Flashing needs host USB access and is a confirmed write; erase operations
+  are refused by the destructive-token rule. Read-only builds and inventory.'
 description: Builds, inventories and uploads microcontroller firmware for Arduino-class boards through
-  the arduino-cli toolchain, and builds ESP-IDF projects.
+  the arduino-cli toolchain, runs firmware tests and builds ESP-IDF projects.
 kind: cli
 cli:
   timeout: 300
@@ -75,6 +75,23 @@ cli:
     record:
       class: EspIdfBuildResult
       parent: Assessment
+  - name: test_firmware
+    binary: platformio
+    summary: Run the unit tests of a firmware project and report the verdict of each test case.
+    arguments:
+    - project
+    args:
+    - test
+    - --project-dir
+    - '{project}'
+    - --junit-output-path
+    - report.xml
+    report:
+      format: junit
+      file: report.xml
+    record:
+      class: FirmwareTestResult
+      parent: Assessment
   binaries:
     arduino:
       command: arduino-cli
@@ -82,6 +99,9 @@ cli:
     espidf:
       command: idf.py
       command_env: FIRMWRIGHT_IDF_COMMAND
+    platformio:
+      command: pio
+      command_env: FIRMWRIGHT_PLATFORMIO_COMMAND
 joins:
 - question: Does the firmware compile against the board whose parts tracewright selected from partsbin,
     and does the pin map match the schematic?
@@ -90,7 +110,7 @@ joins:
   - partsbin-connector
   keys: board names and FQBNs to tracewright boards and partsbin parts
   owl: ArduinoCompileResult compileAssessment core:Assessment; BoardInventory boardArtifact core:Artifact;
-    EspIdfBuildResult buildAssessment core:Assessment
+    EspIdfBuildResult buildAssessment core:Assessment; FirmwareTestResult testAssessment core:Assessment
   properties:
   - name: compileAssessment
     domain: ArduinoCompileResult
@@ -101,7 +121,11 @@ joins:
   - name: buildAssessment
     domain: EspIdfBuildResult
     range: Assessment
-  shacl: every compile run is filed as an assessment; every board inventory names artifacts
+  - name: testAssessment
+    domain: FirmwareTestResult
+    range: Assessment
+  shacl: every compile run is filed as an assessment; every board inventory names artifacts; every firmware
+    test run is filed as an assessment with a verdict per case
   uql: SELECT ?c ?a WHERE { ?c a fw:ArduinoCompileResult ; fw:compileAssessment ?a }
 - question: Which firmwright boards and firmware actions resolve to concordance identities shared with
     tracewright designs?

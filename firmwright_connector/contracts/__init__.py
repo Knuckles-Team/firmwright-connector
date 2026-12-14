@@ -10,6 +10,7 @@ from .build_second_toolchain import (
     BUILD_SECOND_TOOLCHAIN_LINKS,
 )
 from .compile_sketch import COMPILE_SKETCH_CONTRACTS, COMPILE_SKETCH_LINKS
+from .test_firmware import TEST_FIRMWARE_CONTRACTS, TEST_FIRMWARE_LINKS
 from .upload_sketch import UPLOAD_SKETCH_CONTRACTS, UPLOAD_SKETCH_LINKS
 
 CONTRACTS = (
@@ -18,6 +19,7 @@ CONTRACTS = (
     *BOARD_LISTALL_CONTRACTS,
     *UPLOAD_SKETCH_CONTRACTS,
     *BUILD_SECOND_TOOLCHAIN_CONTRACTS,
+    *TEST_FIRMWARE_CONTRACTS,
 )
 LINKS = (
     *COMPILE_SKETCH_LINKS,
@@ -25,6 +27,7 @@ LINKS = (
     *BOARD_LISTALL_LINKS,
     *UPLOAD_SKETCH_LINKS,
     *BUILD_SECOND_TOOLCHAIN_LINKS,
+    *TEST_FIRMWARE_LINKS,
 )
 ROLES = (
     BusinessRole(
@@ -35,6 +38,7 @@ ROLES = (
             "firmwright-board-listall",
             "firmwright-upload-sketch",
             "firmwright-build-second-toolchain",
+            "firmwright-test-firmware",
         ),
     ),
 )

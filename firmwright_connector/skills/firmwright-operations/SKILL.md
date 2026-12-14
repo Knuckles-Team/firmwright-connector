@@ -15,3 +15,4 @@ Read before you change. Ask for approval before any write; delete only after the
 - `firmwright_board_listall`: List every board platform the CLI knows.
 - `firmwright_upload_sketch`: Upload a compiled sketch to a board over a serial port (confirmed write).
 - `firmwright_build_second_toolchain`: Build an ESP-IDF project with the second toolchain and list the firmware artifacts it produced.
+- `firmwright_test_firmware`: Run the unit tests of a firmware project and report the verdict of each test case.

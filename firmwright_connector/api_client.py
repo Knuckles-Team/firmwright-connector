@@ -11,6 +11,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from defusedxml import ElementTree
 from scion_sdk.config import setting
 from scion_sdk.exceptions import RefusalError
 
@@ -21,11 +22,41 @@ def _require_argument(value: str, name: str) -> None:
         raise RefusalError("INVALID_ARGUMENT", f"the argument {name!r} is empty")
 
 
+def _junit_case(case: Any) -> dict[str, str]:
+    """One JUnit test case as its verdict: pass unless it holds a failure, an error or a skip."""
+    verdict = "pass"
+    for tag, held in (("failure", "fail"), ("error", "error"), ("skipped", "skipped")):
+        if case.find(tag) is not None:
+            verdict = held
+            break
+    name = f"{case.get('classname', '')}.{case.get('name', '')}".strip(".")
+    return {"name": name, "verdict": verdict}
+
+
+def _cases(root: Path, report: tuple[str, ...] | None) -> list[dict[str, str]]:
+    """One verdict per test case, read from the structured report the runner wrote."""
+    if report is None:
+        return []
+    path = root / report[1]
+    try:
+        if report[0] == "junit":
+            return [
+                _junit_case(case)
+                for case in ElementTree.parse(path).getroot().iter("testcase")
+            ]
+        raise ValueError("no report format")
+    except (OSError, ValueError, KeyError, TypeError, ElementTree.ParseError):
+        raise RefusalError(
+            "REPORT_INVALID", "the report is missing or unreadable"
+        ) from None
+
+
 def _command(binary: str) -> str:
     """The executable of one named binary, from its setting with the brief's default."""
     names = {
         "arduino": setting("FIRMWRIGHT_COMMAND", "arduino-cli"),
         "espidf": setting("FIRMWRIGHT_IDF_COMMAND", "idf.py"),
+        "platformio": setting("FIRMWRIGHT_PLATFORMIO_COMMAND", "pio"),
     }
     name = names[binary]
     if shutil.which(name) is None:
@@ -38,6 +69,7 @@ def _run(
     vector: list[str],
     inputs: dict[str, str],
     artifacts: tuple[str, ...],
+    report: tuple[str, ...] | None = None,
 ) -> dict[str, Any]:
     """One bounded run in the sandbox the run creates; the artifacts come back by name."""
     bound = setting("FIRMWRIGHT_TIMEOUT", 300)
@@ -62,7 +94,14 @@ def _run(
         for pattern in artifacts:
             for path in sorted(root.glob(pattern)):
                 found[path.name] = path.read_text(encoding="utf-8", errors="replace")
-        return {"exit_code": done.returncode, "stdout": done.stdout, "artifacts": found}
+        result = {
+            "exit_code": done.returncode,
+            "stdout": done.stdout,
+            "artifacts": found,
+        }
+        if report is not None:
+            result["cases"] = _cases(root, report)
+        return result
 
 
 class Api:
@@ -115,4 +154,15 @@ class Api:
             ["-C", project, "-B", "build", "build"],
             inputs={},
             artifacts=("build/*.bin", "build/*.elf"),
+        )
+
+    def test_firmware(self, project: str) -> dict[str, Any]:
+        """Run the unit tests of a firmware project and report the verdict of each test case."""
+        _require_argument(project, "project")
+        return _run(
+            "platformio",
+            ["test", "--project-dir", project, "--junit-output-path", "report.xml"],
+            inputs={},
+            artifacts=(),
+            report=("junit", "report.xml"),
         )

@@ -32,6 +32,11 @@
     rdfs:label "Esp Idf Build Result" ;
     rdfs:comment "A esp idf build result record the connector serves." .
 
+:FirmwareTestResult a owl:Class ;
+    rdfs:subClassOf core:Assessment, core:Concept ;
+    rdfs:label "Firmware Test Result" ;
+    rdfs:comment "A firmware test result record the connector serves." .
+
 :compileAssessment a owl:ObjectProperty ;
     rdfs:label "compile assessment" ;
     rdfs:comment "Links a arduino compile result to the assessment it joins on." ;
@@ -48,6 +53,12 @@
     rdfs:label "build assessment" ;
     rdfs:comment "Links a esp idf build result to the assessment it joins on." ;
     rdfs:domain :EspIdfBuildResult ;
+    rdfs:range core:Assessment .
+
+:testAssessment a owl:ObjectProperty ;
+    rdfs:label "test assessment" ;
+    rdfs:comment "Links a firmware test result to the assessment it joins on." ;
+    rdfs:domain :FirmwareTestResult ;
     rdfs:range core:Assessment .
 
 :boardIdentity a owl:ObjectProperty ;

@@ -45,4 +45,12 @@ SOURCES = (
         ontology_class="EspIdfBuildResult",
         fields={"id": "id"},
     ),
+    source_meta(
+        tool="firmwright_test_firmware",
+        source_id="firmwright_test_firmware",
+        record_type="FirmwareTestResult",
+        id_field="id",
+        ontology_class="FirmwareTestResult",
+        fields={"id": "id"},
+    ),
 )

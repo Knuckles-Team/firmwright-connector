@@ -5,10 +5,10 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "firmwright-connector"
 version = "0.1.0"
-description = "Builds, inventories and uploads microcontroller firmware for Arduino-class boards through the arduino-cli toolchain, and builds ESP-IDF projects."
+description = "Builds, inventories and uploads microcontroller firmware for Arduino-class boards through the arduino-cli toolchain, runs firmware tests and builds ESP-IDF projects."
 readme = "README.md"
 requires-python = ">=3.12, <3.15"
-dependencies = ["scion-sdk[mcp]>=0.16.0,<0.17", "rdflib>=7.6.0"]
+dependencies = ["scion-sdk[mcp]>=0.16.0,<0.17", "rdflib>=7.6.0", "defusedxml>=0.7.1"]
 
 [project.optional-dependencies]
 test = ["pytest>=9.1.1", "pytest-asyncio>=1.4.0", "pytest-timeout>=2.4.0"]

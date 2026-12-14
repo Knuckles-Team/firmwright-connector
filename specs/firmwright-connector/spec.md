@@ -52,8 +52,8 @@ with the classes served by at least two other fleet connectors.
 ### CQ-1 Does the firmware compile against the board whose parts tracewright selected from partsbin, and does the pin map match the schematic?
 
 - Join keys: board names and FQBNs to tracewright boards and partsbin parts
-- OWL: ArduinoCompileResult compileAssessment core:Assessment; BoardInventory boardArtifact core:Artifact; EspIdfBuildResult buildAssessment core:Assessment
-- SHACL: every compile run is filed as an assessment; every board inventory names artifacts
+- OWL: ArduinoCompileResult compileAssessment core:Assessment; BoardInventory boardArtifact core:Artifact; EspIdfBuildResult buildAssessment core:Assessment; FirmwareTestResult testAssessment core:Assessment
+- SHACL: every compile run is filed as an assessment; every board inventory names artifacts; every firmware test run is filed as an assessment with a verdict per case
 - UQL: SELECT ?c ?a WHERE { ?c a fw:ArduinoCompileResult ; fw:compileAssessment ?a }
 
 The join properties the ontology declares for this question:
@@ -61,6 +61,7 @@ The join properties the ontology declares for this question:
 - `:compileAssessment` joins `:ArduinoCompileResult` onto the declared core class `core:Assessment`.
 - `:boardArtifact` joins `:BoardInventory` onto the declared core class `core:Artifact`.
 - `:buildAssessment` joins `:EspIdfBuildResult` onto the declared core class `core:Assessment`.
+- `:testAssessment` joins `:FirmwareTestResult` onto the declared core class `core:Assessment`.
 
 ### CQ-2 Which firmwright boards and firmware actions resolve to concordance identities shared with tracewright designs?
 

@@ -15,6 +15,7 @@ JOINS = (
     ("compileAssessment", "Assessment"),
     ("boardArtifact", "Artifact"),
     ("buildAssessment", "Assessment"),
+    ("testAssessment", "Assessment"),
     ("boardIdentity", "IdentityGroup"),
     ("uploadAction", "Action"),
     ("actionIdentity", "IdentityGroup"),
