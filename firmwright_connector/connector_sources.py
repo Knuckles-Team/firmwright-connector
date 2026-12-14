@@ -37,4 +37,12 @@ SOURCES = (
         ontology_class="SketchUploadResult",
         fields={"id": "id"},
     ),
+    source_meta(
+        tool="firmwright_build_second_toolchain",
+        source_id="firmwright_build_second_toolchain",
+        record_type="EspIdfBuildResult",
+        id_field="id",
+        ontology_class="EspIdfBuildResult",
+        fields={"id": "id"},
+    ),
 )

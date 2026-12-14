@@ -22,4 +22,4 @@ this repository copies none of them.
 
 ## Row test entries
 
-- `CONN-FIRMWRIGHT-CONNECTOR-R004`: `tests/test_api_client.py::test_firmware_test_and_second_toolchain_vectors_run_their_commands` (planned): each vector runs its declared command and an erase request refuses under the destructive rule.
+- `CONN-FIRMWRIGHT-CONNECTOR-R004`: `tests/test_firmware_vectors.py::test_second_toolchain_vector_runs_its_command_and_lists_its_artifacts` and `tests/test_firmware_vectors.py::test_second_toolchain_vector_refuses_an_empty_project_and_serves_no_erase`: the second toolchain vector runs its declared command, returns its artifact list, refuses an empty project and no erase operation is served. The firmware test vector (planned) waits on the builder.

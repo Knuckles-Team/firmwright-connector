@@ -1,14 +1,12 @@
 name: firmwright
 summary: 'Microcontroller firmware toolchains: arduino-cli compile, board inventory and upload for Arduino-class
-  boards. PlatformIO, ESP-IDF (idf.py) and esptool are the documented second and third toolchains of the
-  merged scope; one CLI binary per brief is a generator gap. Flashing needs host USB access and is a confirmed
-  write; erase operations are refused by the destructive-token rule. Read-only builds and inventory.'
+  boards. ESP-IDF (idf.py) is the second build toolchain, a named binary of the brief. Flashing needs
+  host USB access and is a confirmed write; erase operations are refused by the destructive-token rule.
+  Read-only builds and inventory.'
 description: Builds, inventories and uploads microcontroller firmware for Arduino-class boards through
-  the arduino-cli toolchain.
+  the arduino-cli toolchain, and builds ESP-IDF projects.
 kind: cli
 cli:
-  command: arduino-cli
-  command_env: FIRMWRIGHT_COMMAND
   timeout: 300
   vectors:
   - name: compile_sketch
@@ -25,6 +23,7 @@ cli:
     record:
       class: ArduinoCompileResult
       parent: Assessment
+    binary: arduino
   - name: board_list
     summary: List connected boards and their ports.
     arguments: []
@@ -34,6 +33,7 @@ cli:
     record:
       class: BoardInventory
       parent: https://knuckles-team.github.io/ontology/core#Collection
+    binary: arduino
   - name: board_listall
     summary: List every board platform the CLI knows.
     arguments: []
@@ -43,6 +43,7 @@ cli:
     record:
       class: BoardPlatformIndex
       parent: https://knuckles-team.github.io/ontology/core#Collection
+    binary: arduino
   - name: upload_sketch
     summary: Upload a compiled sketch to a board over a serial port (confirmed write).
     arguments:
@@ -56,6 +57,31 @@ cli:
     record:
       class: SketchUploadResult
       parent: Action
+    binary: arduino
+  - name: build_second_toolchain
+    binary: espidf
+    summary: Build an ESP-IDF project with the second toolchain and list the firmware artifacts it produced.
+    arguments:
+    - project
+    args:
+    - -C
+    - '{project}'
+    - -B
+    - build
+    - build
+    artifacts:
+    - build/*.bin
+    - build/*.elf
+    record:
+      class: EspIdfBuildResult
+      parent: Assessment
+  binaries:
+    arduino:
+      command: arduino-cli
+      command_env: FIRMWRIGHT_COMMAND
+    espidf:
+      command: idf.py
+      command_env: FIRMWRIGHT_IDF_COMMAND
 joins:
 - question: Does the firmware compile against the board whose parts tracewright selected from partsbin,
     and does the pin map match the schematic?
@@ -63,7 +89,8 @@ joins:
   - tracewright-connector
   - partsbin-connector
   keys: board names and FQBNs to tracewright boards and partsbin parts
-  owl: ArduinoCompileResult compileAssessment core:Assessment; BoardInventory boardArtifact core:Artifact
+  owl: ArduinoCompileResult compileAssessment core:Assessment; BoardInventory boardArtifact core:Artifact;
+    EspIdfBuildResult buildAssessment core:Assessment
   properties:
   - name: compileAssessment
     domain: ArduinoCompileResult
@@ -71,6 +98,9 @@ joins:
   - name: boardArtifact
     domain: BoardInventory
     range: Artifact
+  - name: buildAssessment
+    domain: EspIdfBuildResult
+    range: Assessment
   shacl: every compile run is filed as an assessment; every board inventory names artifacts
   uql: SELECT ?c ?a WHERE { ?c a fw:ArduinoCompileResult ; fw:compileAssessment ?a }
 - question: Which firmwright boards and firmware actions resolve to concordance identities shared with

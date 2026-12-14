@@ -25,6 +25,10 @@ def test_each_operation_calls_its_endpoint(tmp_path, monkeypatch):
     monkeypatch.setenv(
         "FIRMWRIGHT_COMMAND", _fake(tmp_path, 'printf "%s\\n" "$@" > "$RECORD_PATH"')
     )
+    monkeypatch.setenv(
+        "FIRMWRIGHT_IDF_COMMAND",
+        _fake(tmp_path, 'printf "%s\\n" "$@" > "$RECORD_PATH"'),
+    )
     Api().compile_sketch("x")
     assert record.read_text().splitlines() == ["compile", "x"]
     Api().board_list()
@@ -33,15 +37,18 @@ def test_each_operation_calls_its_endpoint(tmp_path, monkeypatch):
     assert record.read_text().splitlines() == ["board", "listall"]
     Api().upload_sketch("x", "x")
     assert record.read_text().splitlines() == ["upload", "--port", "x", "x"]
+    Api().build_second_toolchain("x")
+    assert record.read_text().splitlines() == ["-C", "x", "-B", "build", "build"]
 
 
 # spec: CONN-FIRMWRIGHT-CONNECTOR-R001
 @pytest.mark.spec("CONN-FIRMWRIGHT-CONNECTOR-R001")
 def test_the_run_is_bounded_by_the_timeout_setting(tmp_path, monkeypatch):
     monkeypatch.setenv("FIRMWRIGHT_COMMAND", _fake(tmp_path, "sleep 30"))
+    monkeypatch.setenv("FIRMWRIGHT_IDF_COMMAND", _fake(tmp_path, "sleep 30"))
     monkeypatch.setenv("FIRMWRIGHT_TIMEOUT", "1")
     with pytest.raises(RefusalError) as error:
-        Api().upload_sketch("x", "x")
+        Api().build_second_toolchain("x")
     assert error.value.reason == "TIMEOUT"
 
 
@@ -51,7 +58,10 @@ def test_the_run_is_sandboxed_and_the_sandbox_is_cleaned(tmp_path, monkeypatch):
     record = tmp_path / "sandbox.txt"
     monkeypatch.setenv("RECORD_PATH", str(record))
     monkeypatch.setenv("FIRMWRIGHT_COMMAND", _fake(tmp_path, 'pwd > "$RECORD_PATH"'))
-    Api().upload_sketch("x", "x")
+    monkeypatch.setenv(
+        "FIRMWRIGHT_IDF_COMMAND", _fake(tmp_path, 'pwd > "$RECORD_PATH"')
+    )
+    Api().build_second_toolchain("x")
     sandbox = Path(record.read_text().strip())
     assert sandbox != Path.cwd()
     assert not sandbox.exists()
@@ -64,6 +74,13 @@ def test_artifacts_are_collected_from_the_sandbox(tmp_path, monkeypatch):
     monkeypatch.setenv("RECORD_PATH", str(record))
     monkeypatch.setenv(
         "FIRMWRIGHT_COMMAND",
+        _fake(
+            tmp_path,
+            "printf raw > artifact.bin; printf raw > artifact.hex; printf raw > artifact.elf",
+        ),
+    )
+    monkeypatch.setenv(
+        "FIRMWRIGHT_IDF_COMMAND",
         _fake(
             tmp_path,
             "printf raw > artifact.bin; printf raw > artifact.hex; printf raw > artifact.elf",
@@ -92,6 +109,10 @@ def test_an_empty_argument_refuses_before_the_run(tmp_path, monkeypatch):
     monkeypatch.setenv("RECORD_PATH", str(record))
     monkeypatch.setenv(
         "FIRMWRIGHT_COMMAND", _fake(tmp_path, 'printf "%s\\n" "$@" > "$RECORD_PATH"')
+    )
+    monkeypatch.setenv(
+        "FIRMWRIGHT_IDF_COMMAND",
+        _fake(tmp_path, 'printf "%s\\n" "$@" > "$RECORD_PATH"'),
     )
     with pytest.raises(RefusalError) as error:
         Api().compile_sketch("")

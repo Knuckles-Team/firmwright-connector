@@ -27,6 +27,11 @@
     rdfs:label "Sketch Upload Result" ;
     rdfs:comment "A sketch upload result record the connector serves." .
 
+:EspIdfBuildResult a owl:Class ;
+    rdfs:subClassOf core:Assessment, core:Concept ;
+    rdfs:label "Esp Idf Build Result" ;
+    rdfs:comment "A esp idf build result record the connector serves." .
+
 :compileAssessment a owl:ObjectProperty ;
     rdfs:label "compile assessment" ;
     rdfs:comment "Links a arduino compile result to the assessment it joins on." ;
@@ -38,6 +43,12 @@
     rdfs:comment "Links a board inventory to the artifact it joins on." ;
     rdfs:domain :BoardInventory ;
     rdfs:range core:Artifact .
+
+:buildAssessment a owl:ObjectProperty ;
+    rdfs:label "build assessment" ;
+    rdfs:comment "Links a esp idf build result to the assessment it joins on." ;
+    rdfs:domain :EspIdfBuildResult ;
+    rdfs:range core:Assessment .
 
 :boardIdentity a owl:ObjectProperty ;
     rdfs:label "board identity" ;

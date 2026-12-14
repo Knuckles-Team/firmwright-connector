@@ -31,4 +31,11 @@ LOCATIONS = (
         "firmwright_upload_sketch",
         federation_key="id",
     ),
+    DataLocation(
+        "firmwright_build_second_toolchain",
+        ("EspIdfBuildResult",),
+        "FIRMWRIGHT_IDF_COMMAND",
+        "firmwright_build_second_toolchain",
+        federation_key="id",
+    ),
 )

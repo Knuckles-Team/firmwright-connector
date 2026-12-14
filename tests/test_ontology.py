@@ -14,6 +14,7 @@ CORE = "https://knuckles-team.github.io/ontology/core#"
 JOINS = (
     ("compileAssessment", "Assessment"),
     ("boardArtifact", "Artifact"),
+    ("buildAssessment", "Assessment"),
     ("boardIdentity", "IdentityGroup"),
     ("uploadAction", "Action"),
     ("actionIdentity", "IdentityGroup"),

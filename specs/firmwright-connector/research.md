@@ -5,7 +5,7 @@ Governing spec: [spec.md](spec.md). Plan: [plan.md](plan.md).
 ## Grounding
 
 - Entry point: `firmwright_connector/__init__.py:8` declares the SDK `Connector` over the brief's clients, one prefix per upstream.
-- Caller: each served tool calls `firmwright_connector/api_client.py:61` (the brief's vectors).
+- Caller: each served tool calls `firmwright_connector/api_client.py:68` (the brief's vectors).
 - Guard: `firmwright_connector/api_client.py:18` refuses an empty argument before any run.
 - Client: `firmwright_connector/auth.py:6` returns the client; the command and the run bound are settings read per call.
 - Contract: `firmwright_connector/connector_contracts.py:9` re-exports the served tuples; the declarations live one module per resource in `firmwright_connector/contracts/`, each step declaring the refusals its call can produce.
@@ -13,9 +13,9 @@ Governing spec: [spec.md](spec.md). Plan: [plan.md](plan.md).
 - Ontology: `firmwright_connector/ontology/firmwright.ttl:10` declares the record classes with their catalog parents and the join properties.
 - Tests: `tests/test_api_client.py:22` binds row `CONN-FIRMWRIGHT-CONNECTOR-R001`.
 - Existing rows: `CONN-FIRMWRIGHT-CONNECTOR-R001`, `CONN-FIRMWRIGHT-CONNECTOR-R002`, `CONN-FIRMWRIGHT-CONNECTOR-R003` in [requirements.md](requirements.md).
-- Test of the guard: `tests/test_api_client.py:90` binds row `CONN-FIRMWRIGHT-CONNECTOR-R002`.
-- Refusals: `tests/test_api_client.py:82` binds row `CONN-FIRMWRIGHT-CONNECTOR-R002` over every contract step.
-- Join test: `tests/test_ontology.py:25` binds row `CONN-FIRMWRIGHT-CONNECTOR-R003`.
+- Test of the guard: `tests/test_api_client.py:107` binds row `CONN-FIRMWRIGHT-CONNECTOR-R002`.
+- Refusals: `tests/test_api_client.py:99` binds row `CONN-FIRMWRIGHT-CONNECTOR-R002` over every contract step.
+- Join test: `tests/test_ontology.py:26` binds row `CONN-FIRMWRIGHT-CONNECTOR-R003`.
 - Cross-repo row: `SCION-CONNECTOR-CONTROL-R019.1` (the SDK components the connector builds on).
 
 ## Assumptions
