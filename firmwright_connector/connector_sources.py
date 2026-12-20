@@ -17,9 +17,18 @@ SOURCES = (
         tool="firmwright_board_list",
         source_id="firmwright_board_list",
         record_type="BoardInventory",
-        id_field="id",
+        id_field="port.hardware_id",
         ontology_class="BoardInventory",
-        fields={"id": "id"},
+        fields={"port.hardware_id": "port.hardware_id"},
+        records_path="data.detected_ports",
+        edges=[
+            {
+                "relationship": "hasLinkKey",
+                "target_field": "port.hardware_id",
+                "contract": "robot-device-link",
+                "role": "peer",
+            },
+        ],
     ),
     source_meta(
         tool="firmwright_board_listall",
@@ -35,6 +44,22 @@ SOURCES = (
         record_type="SketchUploadResult",
         id_field="id",
         ontology_class="SketchUploadResult",
+        fields={"id": "id"},
+    ),
+    source_meta(
+        tool="firmwright_build_second_toolchain",
+        source_id="firmwright_build_second_toolchain",
+        record_type="EspIdfBuildResult",
+        id_field="id",
+        ontology_class="EspIdfBuildResult",
+        fields={"id": "id"},
+    ),
+    source_meta(
+        tool="firmwright_test_firmware",
+        source_id="firmwright_test_firmware",
+        record_type="FirmwareTestResult",
+        id_field="id",
+        ontology_class="FirmwareTestResult",
         fields={"id": "id"},
     ),
 )

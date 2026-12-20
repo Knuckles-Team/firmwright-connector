@@ -23,15 +23,15 @@ An operator calls a served Firmwright tool.
 
 **Acceptance Scenarios**:
 
-1. **Given** a valid call, **When** the tool runs, **Then** the run is bounded by the timeout setting, sandboxed, and returns its exit code, stdout and artifacts.
+1. **Given** a valid call, **When** the tool runs, **Then** the run is bounded by the timeout setting, sandboxed, and returns its exit code, stdout and artifacts, and the parsed json document under `data` when the vector declares `format: json`.
 
 ### User Story 2 - Every refusal is declared and produced (Priority: P1)
 
-A caller makes the call the row refuses: when a caller invokes a vector tool with an empty argument, the executable is missing or the run exceeds its bound.
+A caller makes the call the row refuses: when a caller invokes a vector tool with an empty argument, the executable is missing or the run exceeds its bound. or a vector that declares `format: json` runs and its stdout is no json.
 
 **Acceptance Scenarios**:
 
-1. **Given** that call, **When** the tool runs, **Then** The call refuses with the typed code the contracts declare, before any run or as the run is killed.
+1. **Given** that call, **When** the tool runs, **Then** The call refuses with the typed code the contracts declare, before any run or as the run is killed. The run that wrote no JSON refuses OUTPUT_INVALID once its stdout is parsed.
 
 ### Edge Cases
 
@@ -52,14 +52,16 @@ with the classes served by at least two other fleet connectors.
 ### CQ-1 Does the firmware compile against the board whose parts tracewright selected from partsbin, and does the pin map match the schematic?
 
 - Join keys: board names and FQBNs to tracewright boards and partsbin parts
-- OWL: ArduinoCompileResult compileAssessment core:Assessment; BoardInventory boardArtifact core:Artifact
-- SHACL: every compile run is filed as an assessment; every board inventory names artifacts
+- OWL: ArduinoCompileResult compileAssessment core:Assessment; BoardInventory boardArtifact core:Artifact; EspIdfBuildResult buildAssessment core:Assessment; FirmwareTestResult testAssessment core:Assessment
+- SHACL: every compile run is filed as an assessment; every board inventory names artifacts; every firmware test run is filed as an assessment with a verdict per case
 - UQL: SELECT ?c ?a WHERE { ?c a fw:ArduinoCompileResult ; fw:compileAssessment ?a }
 
 The join properties the ontology declares for this question:
 
 - `:compileAssessment` joins `:ArduinoCompileResult` onto the declared core class `core:Assessment`.
 - `:boardArtifact` joins `:BoardInventory` onto the declared core class `core:Artifact`.
+- `:buildAssessment` joins `:EspIdfBuildResult` onto the declared core class `core:Assessment`.
+- `:testAssessment` joins `:FirmwareTestResult` onto the declared core class `core:Assessment`.
 
 ### CQ-2 Which firmwright boards and firmware actions resolve to concordance identities shared with tracewright designs?
 

@@ -9,10 +9,11 @@ BOARD_LIST_CONTRACTS = (
             ToolStep(
                 "firmwright_board_list",
                 params=(),
-                result=("exit_code", "stdout", "artifacts"),
+                result=("exit_code", "stdout", "artifacts", "data"),
                 refusals=(
                     Refusal("CLI_NOT_FOUND", "the executable is not on PATH"),
                     Refusal("TIMEOUT", "the run exceeded its bound"),
+                    Refusal("OUTPUT_INVALID", "the run wrote stdout that is no JSON"),
                 ),
             ),
         ),
