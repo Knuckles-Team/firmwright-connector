@@ -1,7 +1,5 @@
 # firmwright-connector
 
-![PyPI - Version](https://img.shields.io/pypi/v/firmwright-connector)
-![PyPI - License](https://img.shields.io/pypi/l/firmwright-connector)
 ![GitHub last commit](https://img.shields.io/github/last-commit/Knuckles-Team/firmwright-connector)
 
 > MCP connector for Firmwright.
@@ -39,7 +37,7 @@ Declared in `firmwright_connector/connector_sources.py` and served as `connector
 ## Installation
 
 ```bash
-pip install firmwright-connector
+pip install "firmwright-connector @ git+https://github.com/Knuckles-Team/firmwright-connector"
 firmwright-connector --transport stdio
 ```
 
